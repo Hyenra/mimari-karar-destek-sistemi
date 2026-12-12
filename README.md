@@ -25,3 +25,50 @@ mimari-karar-destek-sistemi/
 │   ├── .env.example   # Örnek ortam değişkeni şablonu
 │   └── requirements.txt
 └── frontend/          # HTML, CSS, Vanilla JS kullanıcı arayüzü
+```
+
+## Kurulum ve Çalıştırma (İlk Kurulum)
+
+### 1. Veritabanı (Docker + PostgreSQL)
+Docker Desktop açıkken terminalde proje için izole bir PostgreSQL konteyneri oluşturun:
+
+```powershell
+docker run -d --name mkds-postgres -e POSTGRES_USER=mkds -e POSTGRES_PASSWORD=mkds2026 -e POSTGRES_DB=mkds_db -p 5433:5432 postgres:16
+```
+
+### 2. Backend Ortamı ve Sunucu
+`backend` klasörüne geçip `.env` dosyasını oluşturun, bağımlılıkları kurun ve sunucuyu başlatın:
+
+```powershell
+cd backend
+Set-Content -Path .env -Value "DATABASE_URL=postgresql+psycopg2://mkds:mkds2026@localhost:5433/mkds_db" -Encoding ascii
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Sunucu ayağa kalktığında tablolar otomatik oluşturulur ve `rules.json` verileri PostgreSQL'e aktarılır.
+
+### 3. Frontend
+VS Code üzerinden `frontend/index.html` dosyasına sağ tıklayıp **Open with Live Server** ile tarayıcıda açın. Sağ üstte **Canlı API • 127.0.0.1:8000** göstergesi yeşile döndüğünde sistem kullanıma hazırdır.
+
+## Sonraki Çalıştırmalar (Sunum / Hızlı Başlatma)
+
+1. `docker start mkds-postgres`
+2. `cd backend` -> `.\.venv\Scripts\uvicorn main:app --host 127.0.0.1 --port 8000 --reload`
+3. `frontend/index.html` -> **Open with Live Server**
+
+*(Veritabanını kapatmak için: `docker stop mkds-postgres`)*
+
+## API Endpoint'leri
+
+* `POST /api/analyze` — Gereksinimleri analiz eder, mimari raporunu döner ve sonucu veritabanına kaydeder.
+* `GET /api/history` — Kaydedilmiş geçmiş analizleri listeler.
+* `GET /api/architectures` — Kural tabanındaki 6 aday mimariyi döner.
+* `GET /api/health` — Servis durumunu kontrol eder.
+
+## Ekip ve Sorumluluklar
+
+* **Ahmet Ali:** Backend Geliştirme (Mimari, Tasarım Desenleri, Tasarım İlkeleri, API/DB) & Proje Raporu
+* **Alperen:** Frontend Geliştirme & API Entegrasyonu
+* **Ali Emir & Sena:** UML Diyagramları (Class & Use Case), Kural Seti (`rules.json`) Zenginleştirme & Senaryo Testleri
