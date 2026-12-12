@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MKDS — Mimari Karar Destek Sistemi</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Crect x='5' y='5' width='8' height='8' rx='2' fill='none' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Crect x='19' y='5' width='8' height='8' rx='2' fill='none' stroke='%23818cf8' stroke-width='2.2'/%3E%3Crect x='19' y='19' width='8' height='8' rx='2' fill='none' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Crect x='5' y='19' width='8' height='8' rx='2' fill='none' stroke='%23818cf8' stroke-width='2.2'/%3E%3Cpath d='M13 9h6M9 13v6M23 13v6M13 23h6' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <script>
+    try {
+      if (localStorage.getItem("mkds_theme") === "light") {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>MKDS — Mimari Karar Destek Sistemi</h1>
+          <div class="brand-tags" aria-label="Sistem Özellikleri">
+            <span class="tag-pill">Blackboard Mimarisi</span>
+            <span class="tag-dot" aria-hidden="true">•</span>
+            <span class="tag-pill">Kural Tabanlı Uzman Sistem</span>
+            <span class="tag-dot" aria-hidden="true">•</span>
+            <span class="tag-pill">Trade-off Analizi</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-status">
+        <label class="demo-mode-toggle" title="Aktifken backend'e istek atmadan yerel demo motorunu çalıştırır">
+          <span class="demo-toggle-label">Demo / Mock Modu</span>
+          <span class="switch switch-sm">
+            <input type="checkbox" id="demo-mode-toggle" />
+            <span class="slider"></span>
+          </span>
+        </label>
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="theme-toggle-btn"
+          aria-label="Aydınlık temaya geç"
+          title="Aydınlık Temaya Geç"
+        >
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+        <div id="engine-status-pill" class="status-pill status-idle" title="API Bağlantı Durumu">
+          <span class="status-dot"></span>
+          <span id="engine-status-text">Hazır • API Bekleniyor</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MOBILE STICKY TAB BAR (visible only <= 900px) -->
+    <nav id="mobile-tabs" class="mobile-tabs" aria-label="Mobil Görünüm Sekmeleri" role="tablist">
+      <button
+        type="button"
+        id="tab-form"
+        class="mobile-tab is-active"
+        data-tab="form"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-form"
+      >
+        <span>Gereksinimler</span>
+      </button>
+      <button
+        type="button"
+        id="tab-report"
+        class="mobile-tab"
+        data-tab="report"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-report"
+      >
+        <span>Analiz Raporu</span>
+        <span id="mobile-tab-report-badge" class="tab-badge hidden" aria-label="Rapor hazır"></span>
+      </button>
+    </nav>
+
+    <!-- MAIN 2-COLUMN WORKSPACE -->
+    <main id="workspace-grid" class="workspace-grid" data-mobile-tab="form">
+      <!-- LEFT PANEL: REQUIREMENTS FORM -->
+      <aside id="panel-form" class="panel form-panel" aria-label="Proje Gereksinimleri Formu">
+        <div class="panel-header">
+          <div>
+            <h2>Proje Gereksinimleri</h2>
+            <p class="panel-subtitle">Teknik ve iş kısıtlarını girerek Blackboard çıkarım motorunu çalıştırın.</p>
+          </div>
+        </div>
+
+        <form id="requirements-form" class="form-layout" novalidate>
+          <div class="form-scroll-body">
+            <!-- Quick Demo Presets -->
+            <div class="presets-bar">
+              <span class="presets-label">Hızlı Senaryo:</span>
+              <div class="presets-actions">
+                <button type="button" class="preset-btn" data-preset="ecommerce">E-Ticaret MVP</button>
+                <button type="button" class="preset-btn" data-preset="fintech">Kurumsal Fintech</button>
+                <button type="button" class="preset-btn" data-preset="iot">Gerçek Zamanlı IoT</button>
+              </div>
+            </div>
+
+            <!-- Project Name -->
+            <div class="form-group">
+              <label for="project_name">
+                <span class="label-with-tip">
+                  <span>Proje Adı <span class="required-mark" aria-hidden="true">*</span></span>
+                  <button
+                    type="button"
+                    class="info-tooltip-btn"
+                    aria-label="Proje Adı hakkında bilgi"
+                    data-tooltip="Analiz raporunda ve adım adım karar izinde (Execution Trace) yer alacak proje başlığıdır. Mimari puanlamayı etkilemez."
+                  >?</button>
+                </span>
+              </label>
+              <input
+                type="text"
+                id="project_name"
+                name="project_name"
+                placeholder="Örn: E-Ticaret Platformu"
+                required
+                autocomplete="off"
+              />
+              <span id="project-name-error" class="field-error" role="alert"></span>
+            </div>
+
+            <!-- 2-col compact selects -->
+            <div class="form-row">
+              <div class="form-group">
+                <label for="budget">
+                  <span class="label-with-tip">
+                    <span>Bütçe</span>
+                    <button
+                      type="button"
+                      class="info-tooltip-btn"
+                      aria-label="Bütçe hakkında bilgi"
+                      data-tooltip="Altyapı, bulut kaynakları ve DevOps operasyonları için ayrılan bütçe aralığıdır. Düşük bütçe daha yalın ve tek dağıtımlı mimarileri öne çıkarır."
+                    >?</button>
+                  </span>
+                </label>
+                <div class="select-wrapper">
+                  <select id="budget" name="budget">
+                    <option value="low">Düşük (0 – 150.000 TL)</option>
+                    <option value="medium" selected>Orta (150.000 – 750.000 TL)</option>
+                    <option value="high">Yüksek (750.000 TL+)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="team_size">
+                  <span class="label-with-tip">
+                    <span>Ekip Büyüklüğü</span>
+                    <button
+                      type="button"
+                      class="info-tooltip-btn"
+                      aria-label="Ekip Büyüklüğü hakkında bilgi"
+                      data-tooltip="Projeyi geliştirecek ve yönetecek mühendis sayısıdır. Küçük ekiplerde dağıtık mikroservis yönetimi operasyonel yük ve risk oluşturur."
+                    >?</button>
+                  </span>
+                </label>
+                <div class="select-wrapper">
+                  <select id="team_size" name="team_size">
+                    <option value="small">Küçük (1-3 kişi)</option>
+                    <option value="medium" selected>Orta (4-8 kişi)</option>
+                    <option value="large">Büyük (9+ kişi)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="traffic">
+                  <span class="label-with-tip">
+                    <span>Beklenen Trafik</span>
+                    <button
+                      type="button"
+                      class="info-tooltip-btn"
+                      aria-label="Beklenen Trafik hakkında bilgi"
+                      data-tooltip="Sistemin karşılayacağı günlük istek ve eşzamanlı kullanıcı yoğunluğudur. Yüksek trafik önbellekleme, CQRS ve yatay ölçeklenebilir yapıları öne çıkarır."
+                    >?</button>
+                  </span>
+                </label>
+                <div class="select-wrapper">
+                  <select id="traffic" name="traffic">
+                    <option value="low">Düşük (&lt; 1.000 / gün)</option>
+                    <option value="medium" selected>Orta (1.000 – 50.000 / gün)</option>
+                    <option value="high">Yüksek (50.000+ / gün)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="security">
+                  <span class="label-with-tip">
+                    <span>Güvenlik Hassasiyeti</span>
+                    <button
+                      type="button"
+                      class="info-tooltip-btn"
+                      aria-label="Güvenlik Hassasiyeti hakkında bilgi"
+                      data-tooltip="Veri gizliliği, regülasyon (KVKK/PCI-DSS) ve erişim denetimi gereksinim düzeyidir. Yüksek seviye sınır izolasyonu ve denetim desenlerini tetikler."
+                    >?</button>
+                  </span>
+                </label>
+                <div class="select-wrapper">
+                  <select id="security" name="security">
+                    <option value="low">Düşük</option>
+                    <option value="medium" selected>Orta</option>
+                    <option value="high">Yüksek</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="scalability">
+                  <span class="label-with-tip">
+                    <span>Ölçeklenebilirlik</span>
+                    <button
+                      type="button"
+                      class="info-tooltip-btn"
+                      aria-label="Ölçeklenebilirlik İhtiyacı hakkında bilgi"
+                      data-tooltip="Artan yük altında bileşenlerin bağımsız ve yatay olarak büyüme beklentisidir. Yüksek ihtiyaç Mikroservis ve Event-Driven seçeneklerini güçlendirir."
+                    >?</button>
+                  </span>
+                </label>
+                <div class="select-wrapper">
+                  <select id="scalability" name="scalability">
+                    <option value="low">Düşük</option>
+                    <option value="medium" selected>Orta</option>
+                    <option value="high">Yüksek</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="priority">
+                  <span class="label-with-tip">
+                    <span>Öncelik Profili</span>
+                    <button
+                      type="button"
+                      class="info-tooltip-btn"
+                      aria-label="Öncelik Profili hakkında bilgi"
+                      data-tooltip="Strategy tasarım deseniyle 4 uzmanın nihai skordaki ağırlık yüzdelerini belirler. Maliyet, hız veya dengeli karar profili seçmenizi sağlar."
+                    >?</button>
+                  </span>
+                  <span class="label-hint">Strategy</span>
+                </label>
+                <div class="select-wrapper">
+                  <select id="priority" name="priority">
+                    <option value="balanced" selected>Dengeli</option>
+                    <option value="cost">Maliyet Odaklı</option>
+                    <option value="speed">Performans Odaklı</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Strategy Weight Preview -->
+            <div class="strategy-preview" id="strategy-preview" aria-live="polite">
+              <div class="strategy-preview-title">Aktif Uzman Ağırlıkları (Strategy Profili)</div>
+              <div class="weight-chips" id="weight-chips">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Realtime Toggle Switch -->
+            <div class="toggle-card">
+              <div class="toggle-info">
+                <div class="label-with-tip">
+                  <label for="realtime" class="toggle-title">Gerçek Zamanlılık Kritik mi?</label>
+                  <button
+                    type="button"
+                    class="info-tooltip-btn"
+                    aria-label="Gerçek Zamanlılık hakkında bilgi"
+                    data-tooltip="Anlık veri akışı, canlı bildirim veya milisaniye düzeyinde düşük gecikme gereksinimini belirtir. Aktifken Event-Driven ve Pipe-and-Filter öne çıkar."
+                  >?</button>
+                </div>
+                <span class="toggle-desc">Düşük gecikme, anlık olay akışı veya canlı veri senkronizasyonu gerektirir.</span>
+              </div>
+              <label class="switch" aria-label="Gerçek zamanlılık kritik mi">
+                <input type="checkbox" id="realtime" name="realtime" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- System Architecture Footnote -->
+            <div class="panel-footnote">
+              <div class="footnote-item">
+                <span class="mono-key">ENDPOINT</span>
+                <code class="mono-val">POST http://127.0.0.1:8000/api/analyze</code>
+              </div>
+              <div class="footnote-item">
+                <span class="mono-key">DESENLER</span>
+                <span class="mono-val">Blackboard • Strategy • Visitor • Builder</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky Bottom Submit & Reset Actions -->
+          <div class="form-actions">
+            <button type="submit" id="analyze-btn" class="btn-primary">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span class="btn-text">Mimariyi Analiz Et</span>
+            </button>
+            <button type="button" id="reset-btn" class="btn-secondary btn-reset">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <span>Formu Temizle</span>
+            </button>
+          </div>
+        </form>
+      </aside>
+
+      <!-- RIGHT PANEL: ANALYSIS REPORT -->
+      <section id="panel-report" class="panel report-panel" aria-label="Mimari Analiz Raporu">
+        <!-- STATE 1: EMPTY / WELCOME STATE -->
+        <div id="state-empty" class="report-state state-empty">
+          <div class="empty-hero">
+            <div class="empty-badge">Deterministik Uzman Sistem Hazır</div>
+            <h2>Karar Motoru Çalıştırılmayı Bekliyor</h2>
+            <p>
+              Sol paneldeki proje gereksinimlerini doldurup <strong>Mimariyi Analiz Et</strong> butonuna tıklayın.
+              MKDS, hazır bir yapay zeka API'si kullanmadan kural tabanlı uzman sınıflarla açıklanabilir bir mimari raporu üretir.
+            </p>
+          </div>
+
+          <div class="pipeline-diagram" aria-label="Blackboard Çalışma Akışı">
+            <div class="pipeline-step">
+              <div class="step-num">01</div>
+              <div class="step-body">
+                <h3>Blackboard (Ortak Bellek)</h3>
+                <p>Formdan alınan bütçe, ekip, trafik, güvenlik ve ölçeklenebilirlik kısıtları ortak çalışma alanına yazılır.</p>
+              </div>
+            </div>
+            <div class="pipeline-step">
+              <div class="step-num">02</div>
+              <div class="step-body">
+                <h3>Uzman Sınıflar (Visitor)</h3>
+                <p>Maliyet/Ekip, Performans, Güvenlik ve Ölçeklenebilirlik uzmanları 6 aday mimariyi bağımsız olarak puanlar.</p>
+              </div>
+            </div>
+            <div class="pipeline-step">
+              <div class="step-num">03</div>
+              <div class="step-body">
+                <h3>Controller (Strategy)</h3>
+                <p>Seçilen öncelik profiline göre uzman puanları ağırlıklandırılır ve çelişen gereksinimler (trade-off) işaretlenir.</p>
+              </div>
+            </div>
+            <div class="pipeline-step">
+              <div class="step-num">04</div>
+              <div class="step-body">
+                <h3>Rapor Üretimi (Builder)</h3>
+                <p>Nihai mimari önerisi, tasarım desenleri ve adım adım karar izi (Execution Trace) derlenerek sunulur.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="candidates-preview">
+            <span class="candidates-preview-label">Değerlendirilen Aday Mimariler:</span>
+            <div class="candidate-tags">
+              <span>Modüler Monolitik</span>
+              <span>Katmanlı Mimari</span>
+              <span>Mikroservis</span>
+              <span>Event-Driven</span>
+              <span>CQRS</span>
+              <span>Pipe-and-Filter</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- STATE 2: LOADING STATE -->
+        <div id="state-loading" class="report-state state-loading hidden" aria-live="polite">
+          <div class="loading-box">
+            <div class="loader-ring" aria-hidden="true"></div>
+            <h3>Blackboard Çıkarım Motoru Çalışıyor...</h3>
+            <p id="loading-stage-text">Gereksinimler Blackboard ortak belleğine aktarılıyor...</p>
+            <div class="loading-steps">
+              <div class="loading-step active" data-stage="0">1. Blackboard Kaydı</div>
+              <div class="loading-step" data-stage="1">2. Uzman Puanlaması (Visitor)</div>
+              <div class="loading-step" data-stage="2">3. Ağırlıklandırma (Strategy)</div>
+              <div class="loading-step" data-stage="3">4. Rapor Derleme (Builder)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STATE 3: REPORT RESULT -->
+        <div id="state-report" class="report-state state-report hidden">
+          <!-- Fallback Notice Banner (visible only in demo mode) -->
+          <div id="fallback-banner" class="fallback-banner hidden" role="status">
+            <div class="fallback-banner-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+            <div id="fallback-banner-text" class="fallback-banner-text">
+              <strong>Demo / Fallback Modu Aktif:</strong>
+              Backend API (<code>http://127.0.0.1:8000/api/analyze</code>) erişilemediği için analiz yerel deterministik Blackboard motoru ile üretildi.
+            </div>
+          </div>
+
+          <!-- Top Report Toolbar -->
+          <div class="report-toolbar">
+            <div class="report-meta">
+              <span id="report-project-name" class="report-project-title">Proje Adı</span>
+              <span id="report-source-badge" class="source-badge">Canlı API</span>
+              <span id="report-timestamp" class="report-time"></span>
+            </div>
+            <div class="report-actions">
+              <button type="button" id="toggle-json-btn" class="btn-secondary btn-sm">JSON İncele</button>
+              <button type="button" id="print-report-btn" class="btn-secondary btn-sm">Yazdır / PDF</button>
+            </div>
+          </div>
+
+          <!-- Collapsible JSON Inspector -->
+          <div id="json-inspector" class="json-inspector hidden">
+            <div class="json-inspector-header">
+              <span>API İstek &amp; Yanıt Yükü (Payload)</span>
+              <button type="button" id="copy-json-btn" class="btn-ghost btn-xs">JSON Kopyala</button>
+            </div>
+            <div class="json-grid">
+              <div class="json-pane">
+                <div class="json-pane-title">POST /api/analyze — Request</div>
+                <pre id="json-request-pre"></pre>
+              </div>
+              <div class="json-pane">
+                <div class="json-pane-title">Response Payload</div>
+                <pre id="json-response-pre"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1. HERO RECOMMENDATION CARD -->
+          <article class="card hero-card">
+            <div class="hero-main">
+              <div class="hero-eyebrow">
+                <span>ÖNERİLEN BİRİNCİL MİMARİ</span>
+                <span id="hero-strategy-badge" class="badge badge-indigo">Strateji: Dengeli</span>
+              </div>
+              <h2 id="hero-arch-name" class="hero-title">Modüler Monolitik Mimari</h2>
+              <p id="hero-arch-summary" class="hero-summary"></p>
+              <div class="hero-runner-up">
+                <span class="runner-label">Güçlü Alternatif:</span>
+                <strong id="hero-alternative-name">—</strong>
+                <span id="hero-alternative-score" class="runner-score"></span>
+              </div>
+            </div>
+            <div class="hero-score-box" aria-label="Uygunluk Skoru">
+              <div class="score-ring">
+                <svg viewBox="0 0 120 120" class="score-svg">
+                  <circle class="score-bg" cx="60" cy="60" r="50"></circle>
+                  <circle id="score-ring-progress" class="score-fg" cx="60" cy="60" r="50"></circle>
+                </svg>
+                <div class="score-value-wrap">
+                  <span id="hero-score-val" class="score-number">0</span>
+                  <span class="score-max">/100</span>
+                </div>
+              </div>
+              <span class="score-caption">Uygunluk Skoru</span>
+            </div>
+          </article>
+
+          <!-- 2. PROS & CONS ANALYSIS -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>Artı / Eksi Analizi</h3>
+                <p class="card-subtitle">Önerilen mimarinin seçilen proje gereksinimlerine göre öne çıkan avantaj ve riskleri</p>
+              </div>
+              <span class="badge badge-muted">Artı &amp; Eksi</span>
+            </div>
+            <div class="pros-cons-grid">
+              <div class="pros-box">
+                <div class="pros-cons-title is-pros">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>Artılar (Avantajlar)</span>
+                </div>
+                <ul id="pros-list" class="pros-cons-list">
+                  <!-- Populated by JS -->
+                </ul>
+              </div>
+              <div class="cons-box">
+                <div class="pros-cons-title is-cons">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Eksiler (Riskler &amp; Sınırlılıklar)</span>
+                </div>
+                <ul id="cons-list" class="pros-cons-list">
+                  <!-- Populated by JS -->
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. CANDIDATE ARCHITECTURES COMPARISON -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>Aday Mimari Puan Sıralaması</h3>
+                <p class="card-subtitle">Controller tarafından ağırlıklandırılmış tüm aday mimarilerin karşılaştırmalı skoru</p>
+              </div>
+              <span class="badge badge-muted">6 Aday</span>
+            </div>
+            <div id="candidates-chart" class="candidates-chart">
+              <!-- Populated by JS -->
+            </div>
+          </article>
+
+          <!-- 3. EXPERT EVALUATIONS (KNOWLEDGE SOURCES) -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>Uzman Değerlendirmeleri (Knowledge Sources)</h3>
+                <p class="card-subtitle">Blackboard üzerinde bağımsız çalışan 4 uzman sınıfın Visitor tabanlı çıkarımları</p>
+              </div>
+              <span class="badge badge-muted">4 Uzman</span>
+            </div>
+            <div id="experts-grid" class="experts-grid">
+              <!-- Populated by JS -->
+            </div>
+          </article>
+
+          <!-- 4. RECOMMENDED DESIGN PATTERNS & 5. TRADE-OFF ANALYSIS -->
+          <div class="report-two-col">
+            <!-- Design Patterns -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Önerilen Tasarım Desenleri</h3>
+                  <p class="card-subtitle">Seçilen mimariyi destekleyen yazılım tasarım desenleri</p>
+                </div>
+              </div>
+              <div id="patterns-list" class="patterns-list">
+                <!-- Populated by JS -->
+              </div>
+            </article>
+
+            <!-- Trade-off & Conflict Analysis -->
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Ödünleşim (Trade-off) &amp; Çelişki Analizi</h3>
+                  <p class="card-subtitle">Tespit edilen gereksinim çatışmaları ve mimari denge noktaları</p>
+                </div>
+              </div>
+              <div id="tradeoffs-list" class="tradeoffs-list">
+                <!-- Populated by JS -->
+              </div>
+            </article>
+          </div>
+
+          <!-- 6. EXECUTION TRACE (BLACKBOARD DECISION LOG) -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>Adım Adım Karar İzi (Execution Trace)</h3>
+                <p class="card-subtitle">Blackboard yaşam döngüsü boyunca deterministik kuralların çalışma kaydı</p>
+              </div>
+              <span id="trace-count-badge" class="badge badge-cyan">0 Adım</span>
+            </div>
+            <ol id="execution-trace" class="trace-timeline">
+              <!-- Populated by JS -->
+            </ol>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Global Floating Tooltip (positioned via JS so it never clips inside scroll containers) -->
+  <div id="floating-tooltip" class="floating-tooltip hidden" role="tooltip" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
