@@ -1,0 +1,521 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "description": "MKDS kural tabanlı uzman sistem bilgi tabanı (6 aday mimari, puanlama kuralları, strateji ağırlıkları, tasarım desenleri ve ödünleşim şablonları)."
+  },
+  "labels": {
+    "level": {
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Yüksek"
+    },
+    "team": {
+      "small": "Küçük (1-3 kişi)",
+      "medium": "Orta (4-8 kişi)",
+      "large": "Büyük (9+ kişi)"
+    },
+    "priority": {
+      "balanced": "Dengeli",
+      "cost": "Maliyet Odaklı",
+      "speed": "Performans Odaklı"
+    }
+  },
+  "strategy_weights": {
+    "balanced": {
+      "cost_team": 0.25,
+      "performance": 0.25,
+      "security": 0.25,
+      "scalability": 0.25
+    },
+    "cost": {
+      "cost_team": 0.45,
+      "performance": 0.15,
+      "security": 0.20,
+      "scalability": 0.20
+    },
+    "speed": {
+      "cost_team": 0.10,
+      "performance": 0.40,
+      "security": 0.15,
+      "scalability": 0.35
+    }
+  },
+  "expert_config": {
+    "cost_team": {
+      "actor": "KS_COST_TEAM",
+      "name": "Maliyet & Ekip Uzmanı",
+      "clamp": [15, 98],
+      "trace_template": "Maliyet & Ekip Uzmanı (Visitor) 6 adayı puanladı. En yüksek yerel tercih: {top_pick}.",
+      "verdict_rules": [
+        {
+          "any_of": [
+            { "budget": "low" },
+            { "team_size": "small" }
+          ],
+          "verdict": "Sınırlı bütçe ve/veya küçük ekip profili nedeniyle dağıtık sistemlerin DevOps yükü yüksek risk oluşturuyor; tek dağıtım birimli Modüler Monolitik veya Katmanlı yaklaşımlar öne çıkıyor."
+        },
+        {
+          "all_of": { "budget": "high", "team_size": "large" },
+          "verdict": "Geniş ekip ve yüksek bütçe, bağımsız servis geliştirme ve orkestrasyon maliyetlerini karşılayabilir; Mikroservis ve Event-Driven seçenekleri sürdürülebilir."
+        }
+      ],
+      "default_verdict": "Orta ölçekli bütçe ve ekip kapasitesi dengeli bir karmaşıklık bütçesi sunuyor; Modüler Monolitik ve kontrollü Event-Driven desenleri verimli çalışır."
+    },
+    "performance": {
+      "actor": "KS_PERFORMANCE",
+      "name": "Performans Uzmanı",
+      "clamp": [18, 98],
+      "trace_template": "Performans Uzmanı (Visitor) trafik ve gerçek zamanlılık kurallarını işletti. En yüksek yerel tercih: {top_pick}.",
+      "verdict_rules": [
+        {
+          "all_of": { "realtime": true, "traffic": "high" },
+          "verdict": "Yüksek trafik altında gerçek zamanlı işleme gereksinimi senkron çağrı zincirlerini darboğaza sokar; asenkron Event-Driven ve akış tabanlı Pipe-and-Filter yüksek verimlilik sağlar."
+        },
+        {
+          "all_of": { "realtime": true },
+          "verdict": "Gerçek zamanlılık kritik olduğundan olay güdümlü (Event-Driven) ve boru hattı (Pipe-and-Filter) yapıları düşük gecikme hedefini destekler."
+        },
+        {
+          "all_of": { "traffic": "high" },
+          "verdict": "Yoğun eşzamanlı trafik için okuma/yazma ayrımı yapan CQRS ve yatay ölçeklenebilir servis mimarileri gecikme riskini azaltır."
+        }
+      ],
+      "default_verdict": "Ağ atlaması (network hop) içermeyen süreç içi iletişim sayesinde Modüler Monolitik mimari bu trafik profilinde son derece düşük gecikme sunar."
+    },
+    "security": {
+      "actor": "KS_SECURITY",
+      "name": "Güvenlik Uzmanı",
+      "clamp": [20, 98],
+      "trace_template": "Güvenlik Uzmanı (Visitor) saldırı yüzeyi ve izolasyon kurallarını değerlendirdi. En yüksek yerel tercih: {top_pick}.",
+      "verdict_rules": [
+        {
+          "all_of": { "security": "high", "team_size": "small" },
+          "verdict": "Yüksek güvenlik hassasiyetinde saldırı yüzeyini daraltmak kritiktir; küçük ekipte dağıtık servis güvenliği riskli olduğundan merkezi denetimli Modüler Monolitik veya CQRS avantajlıdır."
+        },
+        {
+          "all_of": { "security": "high" },
+          "verdict": "Yüksek güvenlik gereksinimi için katı sınır izolasyonu, denetim izi (audit log) ve Zero-Trust politikaları destekleyen Mikroservis veya CQRS yapıları öne çıkar."
+        }
+      ],
+      "default_verdict": "Standart kimlik doğrulama ve rol tabanlı yetkilendirme (RBAC) tüm ana mimarilerde güvenle uygulanabilir; merkezi güvenlik kapısı yeterlidir."
+    },
+    "scalability": {
+      "actor": "KS_SCALABILITY",
+      "name": "Ölçeklenebilirlik Uzmanı",
+      "clamp": [18, 98],
+      "trace_template": "Ölçeklenebilirlik Uzmanı (Visitor) yatay/dikey büyüme kabiliyetini puanladı. En yüksek yerel tercih: {top_pick}.",
+      "verdict_rules": [
+        {
+          "all_of": { "scalability": "high" },
+          "verdict": "Yüksek ölçeklenebilirlik ihtiyacı bileşenlerin bağımsız yatay ölçeklenmesini gerektirir; Mikroservis, Event-Driven ve CQRS en yüksek esnekliği sağlar."
+        },
+        {
+          "all_of": { "scalability": "low" },
+          "verdict": "Düşük ölçekleme ihtiyacında dikey ölçekleme ve basit yatay kopyalama yeterlidir; aşırı dağıtık mimariler gereksiz karmaşıklık (over-engineering) yaratır."
+        }
+      ],
+      "default_verdict": "Orta seviye büyüme beklentisi için temiz modül sınırlarına sahip Modüler Monolitik mimari, gerektiğinde kritik modülleri ayırma esnekliği sunar."
+    }
+  },
+  "architectures": [
+    {
+      "id": "modular_monolith",
+      "name": "Modüler Monolitik Mimari",
+      "summary": "İş alanlarını (domain) sıkı sınırlarla ayrılmış modüller halinde tek bir dağıtım biriminde toplar. Düşük operasyonel maliyetle yüksek bakım kolaylığı ve ileride mikroservise temiz geçiş imkânı sunar.",
+      "base_scores": {
+        "cost_team": 82,
+        "performance": 74,
+        "security": 78,
+        "scalability": 68
+      },
+      "scoring_rules": {
+        "cost_team": {
+          "budget": { "low": 10, "medium": 6, "high": 0 },
+          "team_size": { "small": 8, "medium": 6, "large": -6 }
+        },
+        "performance": {
+          "traffic": { "low": 12, "medium": 6, "high": -4 },
+          "realtime": { "true": -10, "false": 6 }
+        },
+        "security": {
+          "security": { "low": 6, "medium": 6, "high": 10 },
+          "compound": [
+            { "conditions": { "security": "high", "team_size": "small" }, "delta": 8 }
+          ]
+        },
+        "scalability": {
+          "scalability": { "low": 18, "medium": 12, "high": -2 },
+          "compound": []
+        }
+      },
+      "pros": [
+        "Tek dağıtım birimi sayesinde düşük DevOps maliyeti, kolay hata ayıklama ve hızlı canlıya alma.",
+        "Süreç içi (in-process) modül iletişimi ile düşük ağ gecikmesi ve güçlü ACID işlem bütünlüğü.",
+        "İyi tanımlanmış modül sınırları sayesinde ileride darboğaz oluşan alanları mikroservise ayırma esnekliği."
+      ],
+      "cons": [
+        "Tüm modüller aynı süreçte çalıştığı için bağımsız teknoloji yığını (polyglot) veya kısmi ölçekleme sınırlıdır.",
+        "Ekip büyüdükçe modül sınırlarının disiplinle korunmaması halinde 'Big Ball of Mud' riski doğabilir.",
+        "Tek bir bileşendeki kritik bellek/CPU sızıntısı uygulamanın tamamını etkileyebilir."
+      ],
+      "design_patterns": [
+        {
+          "name": "Facade & Module Boundary",
+          "category": "Structural",
+          "reason": "Modüller arası doğrudan bağımlılığı engelleyerek tek giriş noktası üzerinden kontrollü iletişim sağlar."
+        },
+        {
+          "name": "Repository & Unit of Work",
+          "category": "Architectural",
+          "reason": "Veri erişim mantığını iş kurallarından soyutlar ve işlem bütünlüğünü (transaction) yönetir."
+        }
+      ]
+    },
+    {
+      "id": "layered",
+      "name": "Katmanlı Mimari",
+      "summary": "Sunum, iş mantığı ve veri erişim katmanlarını net biçimde ayırır. Küçük ekipler, sınırlı bütçeler ve hızlı geliştirme gerektiren standart kurumsal uygulamalar için öngörülebilir bir temel sağlar.",
+      "base_scores": {
+        "cost_team": 86,
+        "performance": 58,
+        "security": 74,
+        "scalability": 48
+      },
+      "scoring_rules": {
+        "cost_team": {
+          "budget": { "low": 10, "medium": 0, "high": -8 },
+          "team_size": { "small": 8, "medium": 0, "large": -18 }
+        },
+        "performance": {
+          "traffic": { "low": 16, "medium": 0, "high": -20 },
+          "realtime": { "true": -18, "false": 6 }
+        },
+        "security": {
+          "security": { "low": 8, "medium": 4, "high": 4 },
+          "compound": []
+        },
+        "scalability": {
+          "scalability": { "low": 26, "medium": 8, "high": -20 },
+          "compound": []
+        }
+      },
+      "pros": [
+        "Geliştiriciler tarafından yaygın olarak bilinen, öğrenme eğrisi en düşük ve kurulumu en hızlı mimari yapı.",
+        "Düşük bütçe ve küçük ekiplerde öngörülebilir bakım ve test maliyeti sağlar.",
+        "Merkezi veritabanı ve tekil uygulama katmanı sayesinde tutarlılık yönetimi basittir."
+      ],
+      "cons": [
+        "Yüksek trafik ve yoğun eşzamanlı isteklerde yatay ölçekleme verimliliği düşüktür.",
+        "Değişiklikler çoğu zaman tüm katmanlara yayılır; büyük ekiplerde kod çakışmaları artar.",
+        "Gerçek zamanlı olay akışı veya karmaşık alan kurallarında katmanlar arası sıkı bağımlılık oluşabilir."
+      ],
+      "design_patterns": [
+        {
+          "name": "Repository Pattern",
+          "category": "Architectural",
+          "reason": "Veri erişim katmanını iş mantığından ayırarak test edilebilirliği ve bakım kolaylığını artırır."
+        },
+        {
+          "name": "Dependency Injection",
+          "category": "Creational",
+          "reason": "Katmanlar arasındaki sıkı bağımlılıkları azaltır ve bileşenlerin kolayca değiştirilmesini sağlar."
+        }
+      ]
+    },
+    {
+      "id": "microservices",
+      "name": "Mikroservis Mimarisi",
+      "summary": "Sistemi bağımsız dağıtılabilen, kendi veritabanına sahip küçük servislere böler. Büyük ekipler, yüksek trafik, bağımsız ölçekleme ve sıkı servis izolasyonu gerektiren projelerde üstünlük sağlar.",
+      "base_scores": {
+        "cost_team": 35,
+        "performance": 68,
+        "security": 72,
+        "scalability": 90
+      },
+      "scoring_rules": {
+        "cost_team": {
+          "budget": { "low": -22, "medium": 10, "high": 34 },
+          "team_size": { "small": -20, "medium": 8, "large": 32 }
+        },
+        "performance": {
+          "traffic": { "low": -6, "medium": 0, "high": 14 },
+          "realtime": { "true": 0, "false": 0 }
+        },
+        "security": {
+          "security": { "low": 0, "medium": 4, "high": 16 },
+          "compound": [
+            { "conditions": { "security": "high", "team_size": "small" }, "delta": -14 }
+          ]
+        },
+        "scalability": {
+          "scalability": { "low": -18, "medium": 0, "high": 8 },
+          "compound": []
+        }
+      },
+      "pros": [
+        "Her servisin kendi trafik ve kaynak ihtiyacına göre bağımsız ölçeklenebilmesi ve dağıtılabilmesi.",
+        "Hata izolasyonu (blast radius) sayesinde bir servisteki kesintinin tüm sistemi çökertmemesi.",
+        "Büyük ekiplerin birbirini engellemeden paralel ve özerk biçimde geliştirme yapabilmesi."
+      ],
+      "cons": [
+        "Dağıtık sistem karmaşıklığı, ağ gecikmesi, servis keşfi ve orkestrasyon (Kubernetes vb.) maliyeti yüksektir.",
+        "Servisler arası veri tutarlılığı (Eventual Consistency) ve dağıtık izleme (Observability) ek efor gerektirir.",
+        "Küçük ekipler veya kısıtlı bütçelerde operasyonel yük geliştirme hızını ciddi şekilde düşürebilir."
+      ],
+      "design_patterns": [
+        {
+          "name": "API Gateway",
+          "category": "Architectural",
+          "reason": "İstemci isteklerini tek noktadan yönlendirir, kimlik doğrulama ve hız sınırlama (rate limiting) uygular."
+        },
+        {
+          "name": "Circuit Breaker",
+          "category": "Resilience",
+          "reason": "Bir servisteki arızanın zincirleme şekilde tüm sisteme yayılmasını önler."
+        },
+        {
+          "name": "Saga Pattern",
+          "category": "Distributed",
+          "reason": "Çoklu servislere yayılan dağıtık işlemleri telafi edici (compensating) adımlarla yönetir."
+        }
+      ]
+    },
+    {
+      "id": "event_driven",
+      "name": "Event-Driven Mimari",
+      "summary": "Bileşenler arası iletişimi asenkron olay akışları (message broker / event bus) üzerinden yürütür. Gerçek zamanlılık, yüksek trafik dalgalanmaları ve gevşek bağlılık için idealdir.",
+      "base_scores": {
+        "cost_team": 52,
+        "performance": 78,
+        "security": 64,
+        "scalability": 86
+      },
+      "scoring_rules": {
+        "cost_team": {
+          "budget": { "low": -12, "medium": 8, "high": 22 },
+          "team_size": { "small": -6, "medium": 8, "large": 18 }
+        },
+        "performance": {
+          "traffic": { "low": 0, "medium": 4, "high": 12 },
+          "realtime": { "true": 16, "false": 0 }
+        },
+        "security": {
+          "security": { "low": 6, "medium": 0, "high": -4 },
+          "compound": []
+        },
+        "scalability": {
+          "scalability": { "low": -14, "medium": 4, "high": 10 },
+          "compound": [
+            { "conditions": { "realtime": true, "scalability": "high" }, "delta": 6 }
+          ]
+        }
+      },
+      "pros": [
+        "Asenkron olay akışı sayesinde yüksek trafik dalgalanmalarını (spike) tamponlayarak sistemi korur.",
+        "Üretici ve tüketiciler arasındaki gevşek bağlılık (loose coupling) yeni özellik eklemeyi kolaylaştırır.",
+        "Gerçek zamanlı veri işleme, anlık bildirim ve canlı telemetri senaryolarında yüksek verimlilik sunar."
+      ],
+      "cons": [
+        "Asenkron akışların uçtan uca izlenmesi, hata ayıklanması ve test edilmesi senkron yapılara göre zordur.",
+        "Mesaj sırası, mükerrer teslimat (idempotency) ve zehirli mesaj (DLQ) yönetimi zorunlu hale gelir.",
+        "Message broker (Kafka/RabbitMQ) altyapısı ek işletim ve güvenlik yönetimi gerektirir."
+      ],
+      "design_patterns": [
+        {
+          "name": "Observer / Pub-Sub",
+          "category": "Behavioral",
+          "reason": "Üretici ve tüketicileri gevşek bağlı kılarak olayların gerçek zamanlı dağıtılmasını sağlar."
+        },
+        {
+          "name": "Transactional Outbox",
+          "category": "Distributed",
+          "reason": "Veritabanı yazma işlemi ile olay yayınlama arasında mesaj kaybı yaşanmamasını garanti eder."
+        }
+      ]
+    },
+    {
+      "id": "cqrs",
+      "name": "CQRS Mimarisi",
+      "summary": "Okuma (Query) ve yazma (Command) modellerini fiziksel veya mantıksal olarak ayırır. Yüksek okuma/yazma asimetrisi, yoğun trafik ve karmaşık iş kurallarında performansı optimize eder.",
+      "base_scores": {
+        "cost_team": 50,
+        "performance": 80,
+        "security": 74,
+        "scalability": 82
+      },
+      "scoring_rules": {
+        "cost_team": {
+          "budget": { "low": -10, "medium": 0, "high": 20 },
+          "team_size": { "small": -10, "medium": 6, "large": 16 }
+        },
+        "performance": {
+          "traffic": { "low": 0, "medium": 6, "high": 14 },
+          "realtime": { "true": 6, "false": 0 }
+        },
+        "security": {
+          "security": { "low": 0, "medium": 0, "high": 12 },
+          "compound": []
+        },
+        "scalability": {
+          "scalability": { "low": -12, "medium": 0, "high": 10 },
+          "compound": []
+        }
+      },
+      "pros": [
+        "Okuma ve yazma yüklerinin bağımsız optimize edilmesiyle yüksek trafik altında üstün sorgu performansı.",
+        "Komut (Command) tabanlı açık iş kuralları sayesinde yüksek güvenlikli sistemlerde güçlü denetim izi (audit).",
+        "Okuma tarafında denormalize edilmiş hızlı görünümlerle karmaşık raporlama sorgularını hızlandırır."
+      ],
+      "cons": [
+        "İki ayrı modelin senkronizasyonu nedeniyle okuma tarafında nihai tutarlılık (eventual consistency) gecikmesi oluşur.",
+        "Kod tabanı ve mimari karmaşıklık standart CRUD yaklaşımlarına göre belirgin biçimde artar.",
+        "Basit iş kurallarına sahip küçük projelerde aşırı mühendislik (over-engineering) riski taşır."
+      ],
+      "design_patterns": [
+        {
+          "name": "Mediator Pattern",
+          "category": "Behavioral",
+          "reason": "Command ve Query işleyicilerini merkezi bir aracı üzerinden yönlendirerek kod karmaşıklığını azaltır."
+        },
+        {
+          "name": "Projection / Read Model",
+          "category": "Architectural",
+          "reason": "Yoğun okuma sorgularını optimize edilmiş özel görünüm tablolarından yüksek hızla yanıtlar."
+        }
+      ]
+    },
+    {
+      "id": "pipe_and_filter",
+      "name": "Pipe-and-Filter Mimarisi",
+      "summary": "Veriyi bağımsız işleme adımlarından (filtrelerden) boru hatları boyunca geçirir. Akış tabanlı veri dönüştürme, telemetri işleme ve adım adım doğrulama senaryolarında güçlüdür.",
+      "base_scores": {
+        "cost_team": 64,
+        "performance": 72,
+        "security": 66,
+        "scalability": 74
+      },
+      "scoring_rules": {
+        "cost_team": {
+          "budget": { "low": 0, "medium": 0, "high": 0 },
+          "team_size": { "small": 0, "medium": 0, "large": 0 }
+        },
+        "performance": {
+          "traffic": { "low": 0, "medium": 0, "high": 0 },
+          "realtime": { "true": 14, "false": 0 }
+        },
+        "security": {
+          "security": { "low": 0, "medium": 0, "high": -6 },
+          "compound": []
+        },
+        "scalability": {
+          "scalability": { "low": 0, "medium": 0, "high": 0 },
+          "compound": [
+            { "conditions": { "realtime": true, "scalability": "high" }, "delta": 8 }
+          ]
+        }
+      },
+      "pros": [
+        "Her veri işleme adımının bağımsız filtre olarak yeniden kullanılabilmesi ve kolayca test edilebilmesi.",
+        "Akış tabanlı (streaming) ve yüksek hacimli veri dönüştürme işlerinde doğal paralellik sağlar.",
+        "İşlem hattına yeni doğrulama veya dönüştürme adımları eklemek mevcut bileşenleri etkilemez."
+      ],
+      "cons": [
+        "Etkileşimli kullanıcı arayüzü ve karmaşık durum (state) yönetimi gerektiren iş uygulamalarına tek başına uygun değildir.",
+        "Filtreler arası veri serileştirme/aktarım maliyeti boru hattı uzadıkça gecikme yaratabilir.",
+        "Hata durumunda kısmen işlenmiş verinin geri alınması (rollback) ek tasarım gerektirir."
+      ],
+      "design_patterns": [
+        {
+          "name": "Chain of Responsibility",
+          "category": "Behavioral",
+          "reason": "Veri akışındaki her dönüştürme veya doğrulama adımını bağımsız, yeniden kullanılabilir filtreler olarak uygular."
+        },
+        {
+          "name": "Strategy Pattern",
+          "category": "Behavioral",
+          "reason": "Boru hattındaki işlem adımlarının çalışma zamanında dinamik olarak değiştirilmesini sağlar."
+        }
+      ]
+    }
+  ],
+  "contextual_patterns": [
+    {
+      "conditions": { "security": "high" },
+      "pattern": {
+        "name": "Protection Proxy & RBAC",
+        "category": "Security",
+        "reason": "Yüksek güvenlik hassasiyeti nedeniyle hassas kaynaklara erişim öncesi katı rol ve politika denetimi uygular."
+      }
+    },
+    {
+      "conditions": { "traffic": "high" },
+      "pattern": {
+        "name": "Cache-Aside",
+        "category": "Performance",
+        "reason": "Yüksek trafik altında sık erişilen verileri önbellekten sunarak veritabanı yükünü ciddi oranda azaltır."
+      }
+    },
+    {
+      "conditions": { "realtime": true, "winner_not_in": ["event_driven"] },
+      "pattern": {
+        "name": "Observer / WebSocket Push",
+        "category": "Behavioral",
+        "reason": "Gerçek zamanlılık ihtiyacı için istemcilere anlık durum güncellemeleri iletir."
+      }
+    }
+  ],
+  "contextual_pros_cons": {
+    "pros": [
+      {
+        "conditions": { "security": "high" },
+        "text": "Yüksek güvenlik gereksinimine uygun merkezi politika, RBAC ve denetim katmanı entegrasyonunu destekler."
+      }
+    ],
+    "cons": [
+      {
+        "conditions": { "budget": "low", "winner_in": ["microservices", "event_driven"] },
+        "text": "Düşük bütçe kısıtı altında bulut altyapısı ve gözlemlenebilirlik araçları yakından kontrol edilmelidir."
+      }
+    ]
+  },
+  "tradeoff_templates": [
+    {
+      "conditions": { "budget": "low", "scalability": "high" },
+      "title": "Düşük Bütçe ↔ Yüksek Ölçeklenebilirlik Çelişkisi",
+      "severity": "high",
+      "description": "Tam dağıtık mikroservis altyapısı yüksek ölçeklenebilirlik sunsa da düşük bütçe kısıtıyla çelişir.",
+      "mitigation": "Modüler Monolitik mimari ile başlayıp darboğaz oluşan modülleri Strangler Fig yaklaşımıyla aşamalı olarak ayırın."
+    },
+    {
+      "conditions": { "team_size": "small" },
+      "any_of": [
+        { "traffic": "high" },
+        { "scalability": "high" }
+      ],
+      "title": "Küçük Ekip ↔ Yüksek Trafik / Ölçek Yükü",
+      "severity": "high",
+      "description": "1-3 kişilik bir ekibin çok sayıda dağıtık servisi, CI/CD hattını ve gözlemlenebilirlik altyapısını yönetmesi operasyonel darboğaz yaratır.",
+      "mitigation": "Yönetilen bulut servisleri (Managed DB, Redis Cache, CDN) ve tek dağıtım birimli modüler yapı ile bilişsel yükü düşük tutun."
+    },
+    {
+      "conditions": { "realtime": true, "security": "high" },
+      "title": "Gerçek Zamanlılık ↔ Yüksek Güvenlik Denetimi",
+      "severity": "medium",
+      "description": "Şifreleme, detaylı yetkilendirme ve denetim kayıtları gerçek zamanlı veri akışında milisaniye düzeyinde ek gecikme oluşturabilir.",
+      "mitigation": "Token doğrulamayı bellek içi önbellekle (stateless JWT) hızlandırın ve denetim loglarını asenkron kuyruğa aktarın."
+    },
+    {
+      "conditions": { "winner_in": ["microservices", "event_driven"] },
+      "title": "Dağıtık Veri Tutarlılığı (Eventual Consistency)",
+      "severity": "medium",
+      "description": "Servisler arası asenkron iletişim yüksek ölçeklenebilirlik sağlarken anlık ACID tutarlılığından ödün verir.",
+      "mitigation": "Kritik iş akışlarında Saga ve Transactional Outbox desenlerini kullanarak veri bütünlüğünü güvence altına alın."
+    }
+  ],
+  "default_tradeoff": {
+    "title": "Dengeli Gereksinim Profili",
+    "severity": "info",
+    "description": "Girilen bütçe, ekip, trafik ve güvenlik kısıtları arasında kritik bir mimari çelişki tespit edilmedi.",
+    "mitigation": "Mimari karar kayıtlarını (ADR) tutarak gelecekteki trafik artışlarına karşı izleme metriklerini baştan tanımlayın."
+  }
+}
