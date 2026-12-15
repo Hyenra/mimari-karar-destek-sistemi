@@ -488,8 +488,8 @@
 
   function evaluateCostTeamExpert(req) {
     const scores = {
-      modular_monolith: 82,
-      layered: 86,
+      modular_monolith: 80,
+      layered: 88,
       microservices: 35,
       event_driven: 52,
       cqrs: 50,
@@ -498,7 +498,8 @@
 
     if (req.budget === "low") {
       scores.layered += 10;
-      scores.modular_monolith += 10;
+      scores.modular_monolith += 8;
+      scores.pipe_and_filter += 6;
       scores.microservices -= 22;
       scores.event_driven -= 12;
       scores.cqrs -= 10;
@@ -506,16 +507,19 @@
       scores.microservices += 34;
       scores.event_driven += 22;
       scores.cqrs += 20;
-      scores.layered -= 8;
+      scores.layered -= 10;
+      scores.pipe_and_filter -= 4;
     } else {
       scores.modular_monolith += 6;
       scores.microservices += 10;
       scores.event_driven += 8;
+      scores.pipe_and_filter += 4;
     }
 
     if (req.team_size === "small") {
-      scores.layered += 8;
-      scores.modular_monolith += 8;
+      scores.layered += 10;
+      scores.modular_monolith += 6;
+      scores.pipe_and_filter += 6;
       scores.microservices -= 20;
       scores.cqrs -= 10;
       scores.event_driven -= 6;
@@ -523,13 +527,15 @@
       scores.microservices += 32;
       scores.event_driven += 18;
       scores.cqrs += 16;
-      scores.layered -= 18;
+      scores.layered -= 20;
       scores.modular_monolith -= 6;
+      scores.pipe_and_filter -= 6;
     } else {
       scores.modular_monolith += 6;
       scores.event_driven += 8;
       scores.cqrs += 6;
       scores.microservices += 8;
+      scores.pipe_and_filter += 4;
     }
 
     Object.keys(scores).forEach((k) => {
@@ -554,38 +560,43 @@
   function evaluatePerformanceExpert(req) {
     const scores = {
       modular_monolith: 74,
-      layered: 58,
+      layered: 64,
       microservices: 68,
       event_driven: 78,
       cqrs: 80,
-      pipe_and_filter: 72,
+      pipe_and_filter: 74,
     };
 
     if (req.traffic === "high") {
       scores.cqrs += 14;
       scores.event_driven += 12;
       scores.microservices += 14;
-      scores.layered -= 20;
+      scores.pipe_and_filter += 10;
+      scores.layered -= 22;
       scores.modular_monolith -= 4;
     } else if (req.traffic === "low") {
-      scores.layered += 16;
+      scores.layered += 20;
       scores.modular_monolith += 12;
       scores.microservices -= 6;
+      scores.pipe_and_filter -= 4;
     } else {
       scores.modular_monolith += 6;
       scores.cqrs += 6;
       scores.event_driven += 4;
+      scores.layered += 2;
+      scores.pipe_and_filter += 6;
     }
 
     if (req.realtime) {
       scores.event_driven += 16;
-      scores.pipe_and_filter += 14;
+      scores.pipe_and_filter += 20;
       scores.cqrs += 6;
-      scores.layered -= 18;
+      scores.layered -= 20;
       scores.modular_monolith -= 10;
     } else {
       scores.modular_monolith += 6;
       scores.layered += 6;
+      scores.pipe_and_filter -= 18;
     }
 
     Object.keys(scores).forEach((k) => {
@@ -613,34 +624,36 @@
   function evaluateSecurityExpert(req) {
     const scores = {
       modular_monolith: 78,
-      layered: 74,
-      microservices: 72,
+      layered: 76,
+      microservices: 74,
       event_driven: 64,
       cqrs: 74,
       pipe_and_filter: 66,
     };
 
     if (req.security === "high") {
-      scores.microservices += 16; // Strong boundary & blast-radius isolation with zero-trust
-      scores.modular_monolith += 10; // Smaller attack surface, centralized auth
-      scores.cqrs += 12; // Explicit command auditing
-      scores.layered += 4;
+      scores.microservices += 18; // Strong boundary & blast-radius isolation with zero-trust
+      scores.modular_monolith += 6; // Smaller attack surface, centralized auth
+      scores.cqrs += 14; // Explicit command auditing
+      scores.layered += 2;
       scores.event_driven -= 4; // Event payload & broker security complexity
       scores.pipe_and_filter -= 6;
     } else if (req.security === "medium") {
       scores.modular_monolith += 6;
       scores.layered += 4;
       scores.microservices += 4;
+      scores.pipe_and_filter += 2;
     } else {
-      scores.layered += 8;
+      scores.layered += 10;
       scores.modular_monolith += 6;
       scores.event_driven += 6;
+      scores.pipe_and_filter += 6;
     }
 
     if (req.security === "high" && req.team_size === "small") {
       // Small teams struggle to secure distributed zero-trust meshes properly
       scores.microservices -= 14;
-      scores.modular_monolith += 8;
+      scores.modular_monolith += 10;
     }
 
     Object.keys(scores).forEach((k) => {
@@ -664,7 +677,7 @@
   function evaluateScalabilityExpert(req) {
     const scores = {
       modular_monolith: 68,
-      layered: 48,
+      layered: 54,
       microservices: 90,
       event_driven: 86,
       cqrs: 82,
@@ -675,23 +688,28 @@
       scores.microservices += 8;
       scores.event_driven += 10;
       scores.cqrs += 10;
-      scores.layered -= 20;
+      scores.pipe_and_filter += 4;
+      scores.layered -= 22;
       scores.modular_monolith -= 2;
     } else if (req.scalability === "low") {
-      scores.layered += 26;
-      scores.modular_monolith += 18;
-      scores.microservices -= 18;
-      scores.event_driven -= 14;
-      scores.cqrs -= 12;
+      scores.layered += 34;
+      scores.modular_monolith += 16;
+      scores.microservices -= 22;
+      scores.event_driven -= 18;
+      scores.cqrs -= 16;
+      scores.pipe_and_filter -= 6;
     } else {
-      scores.modular_monolith += 12;
-      scores.layered += 8;
-      scores.event_driven += 4;
+      scores.modular_monolith += 20;
+      scores.layered += 10;
+      scores.microservices -= 6;
+      scores.event_driven -= 4;
+      scores.cqrs -= 2;
+      scores.pipe_and_filter += 4;
     }
 
     if (req.realtime && req.scalability === "high") {
       scores.event_driven += 6;
-      scores.pipe_and_filter += 8;
+      scores.pipe_and_filter += 12;
     }
 
     Object.keys(scores).forEach((k) => {

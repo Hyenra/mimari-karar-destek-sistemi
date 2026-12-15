@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 920" width="1320" height="920" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366f1"/>
+    </marker>
+    <filter id="card-shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1320" height="920" fill="#f8fafc"/>
+
+  <!-- Header -->
+  <text x="660" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">MKDS — Mimari Karar Destek Sistemi UML Use Case Diyagramı</text>
+  <text x="660" y="62" text-anchor="middle" font-size="13" fill="#475569">Kapsam: frontend/index.html (Web Arayüzü) + backend/main.py (FastAPI REST API &amp; PostgreSQL)</text>
+
+  <!-- System Boundary -->
+  <rect x="210" y="85" width="900" height="805" rx="16" fill="#ffffff" stroke="#334155" stroke-width="2.2" filter="url(#card-shadow)"/>
+  <text x="660" y="114" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">MKDS — Mimari Karar Destek Sistemi</text>
+
+  <!-- Frontend Package -->
+  <rect x="235" y="132" width="525" height="735" rx="12" fill="#f0f9ff" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="255" y="156" font-size="13.5" font-weight="700" fill="#0369a1">Web Arayüzü (frontend/index.html)</text>
+
+  <!-- Backend Package -->
+  <rect x="780" y="132" width="310" height="735" rx="12" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="800" y="156" font-size="13.5" font-weight="700" fill="#4338ca">Backend REST API (backend/main.py)</text>
+
+  <!-- ACTOR 1: Kullanıcı (Left Top) -->
+  <g transform="translate(95, 290)">
+    <circle cx="0" cy="-32" r="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+    <line x1="0" y1="-18" x2="0" y2="18" stroke="#0284c7" stroke-width="2.2"/>
+    <line x1="-22" y1="-4" x2="22" y2="-4" stroke="#0284c7" stroke-width="2.2"/>
+    <line x1="0" y1="18" x2="-16" y2="46" stroke="#0284c7" stroke-width="2.2"/>
+    <line x1="0" y1="18" x2="16" y2="46" stroke="#0284c7" stroke-width="2.2"/>
+    <text x="0" y="68" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Kullanıcı</text>
+    <text x="0" y="85" text-anchor="middle" font-size="11.5" fill="#475569">(Yazılım Mimarı)</text>
+  </g>
+
+  <!-- ACTOR 2: Harici API İstemcisi (Right Top) -->
+  <g transform="translate(1220, 270)">
+    <circle cx="0" cy="-32" r="14" fill="#ede9fe" stroke="#4f46e5" stroke-width="2.2"/>
+    <line x1="0" y1="-18" x2="0" y2="18" stroke="#4f46e5" stroke-width="2.2"/>
+    <line x1="-22" y1="-4" x2="22" y2="-4" stroke="#4f46e5" stroke-width="2.2"/>
+    <line x1="0" y1="18" x2="-16" y2="46" stroke="#4f46e5" stroke-width="2.2"/>
+    <line x1="0" y1="18" x2="16" y2="46" stroke="#4f46e5" stroke-width="2.2"/>
+    <text x="0" y="68" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Harici API</text>
+    <text x="0" y="85" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">İstemcisi</text>
+    <text x="0" y="102" text-anchor="middle" font-size="11.5" fill="#475569">(REST / Swagger)</text>
+  </g>
+
+  <!-- ACTOR 3: PostgreSQL Veritabanı (Right Bottom) -->
+  <g transform="translate(1220, 660)">
+    <rect x="-58" y="-34" width="116" height="68" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+    <text x="0" y="-12" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">&lt;&lt;Secondary&gt;&gt;</text>
+    <text x="0" y="7" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">PostgreSQL</text>
+    <text x="0" y="24" text-anchor="middle" font-size="12" fill="#334155">Veritabanı</text>
+  </g>
+
+  <!-- FRONTEND USE CASES -->
+  <!-- UC-03 -->
+  <g transform="translate(625, 200)">
+    <ellipse cx="0" cy="0" rx="112" ry="27" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="0" y="-3" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">UC-03: Hızlı Senaryo</text>
+    <text x="0" y="12" text-anchor="middle" font-size="11" fill="#334155">(Preset) Yükleme</text>
+  </g>
+
+  <!-- UC-04 -->
+  <g transform="translate(625, 275)">
+    <ellipse cx="0" cy="0" rx="112" ry="27" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="0" y="-3" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">UC-04: Alan Açıklaması</text>
+    <text x="0" y="12" text-anchor="middle" font-size="11" fill="#334155">(Tooltip) Görüntüleme</text>
+  </g>
+
+  <!-- UC-01 -->
+  <g transform="translate(365, 290)">
+    <ellipse cx="0" cy="0" rx="112" ry="30" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <text x="0" y="-4" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">UC-01: Proje Gereksinimlerini</text>
+    <text x="0" y="12" text-anchor="middle" font-size="11.5" fill="#334155">Girme &amp; Doğrulama</text>
+  </g>
+
+  <!-- UC-05 -->
+  <g transform="translate(625, 345)">
+    <ellipse cx="0" cy="0" rx="112" ry="25" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">UC-05: Formu Sıfırlama</text>
+  </g>
+
+  <!-- UC-02 -->
+  <g transform="translate(625, 415)">
+    <ellipse cx="0" cy="0" rx="112" ry="27" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="0" y="-3" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">UC-02: Strateji Ağırlıklarını</text>
+    <text x="0" y="12" text-anchor="middle" font-size="11" fill="#334155">Görüntüleme</text>
+  </g>
+
+  <!-- UC-06 -->
+  <g transform="translate(365, 485)">
+    <ellipse cx="0" cy="0" rx="112" ry="30" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <text x="0" y="-4" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">UC-06: Mimari Analizi</text>
+    <text x="0" y="12" text-anchor="middle" font-size="11.5" fill="#334155">Başlatma</text>
+  </g>
+
+  <!-- UC-07 -->
+  <g transform="translate(625, 515)">
+    <ellipse cx="0" cy="0" rx="112" ry="28" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="0" y="-3" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">UC-07: Demo / Fallback</text>
+    <text x="0" y="12" text-anchor="middle" font-size="11" fill="#334155">Motorunu Çalıştırma</text>
+  </g>
+
+  <!-- UC-08 -->
+  <g transform="translate(365, 675)">
+    <ellipse cx="0" cy="0" rx="112" ry="30" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <text x="0" y="-4" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">UC-08: Analiz Raporunu</text>
+    <text x="0" y="12" text-anchor="middle" font-size="11.5" fill="#334155">Görüntüleme</text>
+  </g>
+
+  <!-- UC-10 -->
+  <g transform="translate(625, 645)">
+    <ellipse cx="0" cy="0" rx="112" ry="28" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="0" y="-3" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">UC-10: JSON Yükünü</text>
+    <text x="0" y="12" text-anchor="middle" font-size="11" fill="#334155">İnceleme &amp; Kopyalama</text>
+  </g>
+
+  <!-- UC-11 -->
+  <g transform="translate(625, 725)">
+    <ellipse cx="0" cy="0" rx="112" ry="28" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="0" y="-3" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">UC-11: Raporu Yazdırma /</text>
+    <text x="0" y="12" text-anchor="middle" font-size="11" fill="#334155">PDF Dışa Aktarma</text>
+  </g>
+
+  <!-- UC-12 -->
+  <g transform="translate(365, 815)">
+    <ellipse cx="0" cy="0" rx="112" ry="28" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="0" y="-3" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">UC-12: Tema ve Demo Modu</text>
+    <text x="0" y="12" text-anchor="middle" font-size="11" fill="#334155">Ayarlama</text>
+  </g>
+
+  <!-- BACKEND USE CASES -->
+  <!-- UC-16 -->
+  <g transform="translate(935, 225)">
+    <ellipse cx="0" cy="0" rx="132" ry="30" fill="#ffffff" stroke="#4f46e5" stroke-width="1.8"/>
+    <text x="0" y="-4" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">UC-16: Sistem Sağlığını Kontrol</text>
+    <text x="0" y="12" text-anchor="middle" font-size="10.8" fill="#4338ca">(GET /api/health, GET /)</text>
+  </g>
+
+  <!-- UC-15 -->
+  <g transform="translate(935, 330)">
+    <ellipse cx="0" cy="0" rx="132" ry="30" fill="#ffffff" stroke="#4f46e5" stroke-width="1.8"/>
+    <text x="0" y="-4" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">UC-15: Aday Mimarileri Listeleme</text>
+    <text x="0" y="12" text-anchor="middle" font-size="10.8" fill="#4338ca">(GET /api/architectures)</text>
+  </g>
+
+  <!-- UC-09 -->
+  <g transform="translate(935, 485)">
+    <ellipse cx="0" cy="0" rx="132" ry="32" fill="#ffffff" stroke="#4f46e5" stroke-width="2"/>
+    <text x="0" y="-4" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">UC-09: Blackboard Analizini</text>
+    <text x="0" y="12" text-anchor="middle" font-size="10.8" fill="#4338ca">Çalıştırma (POST /api/analyze)</text>
+  </g>
+
+  <!-- UC-13 -->
+  <g transform="translate(935, 635)">
+    <ellipse cx="0" cy="0" rx="132" ry="30" fill="#ffffff" stroke="#4f46e5" stroke-width="1.8"/>
+    <text x="0" y="-4" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">UC-13: Analiz Geçmişini</text>
+    <text x="0" y="12" text-anchor="middle" font-size="11" fill="#334155">Veritabanına Kaydetme</text>
+  </g>
+
+  <!-- UC-14 -->
+  <g transform="translate(935, 765)">
+    <ellipse cx="0" cy="0" rx="132" ry="30" fill="#ffffff" stroke="#4f46e5" stroke-width="1.8"/>
+    <text x="0" y="-4" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">UC-14: Geçmiş Analizleri</text>
+    <text x="0" y="12" text-anchor="middle" font-size="10.8" fill="#4338ca">Listeleme (GET /api/history)</text>
+  </g>
+
+  <!-- ASSOCIATIONS: User -> Frontend UCs -->
+  <line x1="118" y1="286" x2="253" y2="290" stroke="#0284c7" stroke-width="1.8"/>
+  <line x1="118" y1="305" x2="255" y2="476" stroke="#0284c7" stroke-width="1.8"/>
+  <line x1="114" y1="322" x2="262" y2="660" stroke="#0284c7" stroke-width="1.8"/>
+  <line x1="106" y1="336" x2="275" y2="796" stroke="#0284c7" stroke-width="1.8"/>
+
+  <!-- ASSOCIATIONS: API Client -> Backend UCs -->
+  <line x1="1196" y1="255" x2="1067" y2="225" stroke="#4f46e5" stroke-width="1.8"/>
+  <line x1="1196" y1="275" x2="1067" y2="330" stroke="#4f46e5" stroke-width="1.8"/>
+  <line x1="1196" y1="300" x2="1067" y2="478" stroke="#4f46e5" stroke-width="1.8"/>
+  <line x1="1202" y1="348" x2="1058" y2="748" stroke="#4f46e5" stroke-width="1.8"/>
+
+  <!-- ASSOCIATIONS: Backend UCs -> PostgreSQL -->
+  <line x1="1062" y1="240" x2="1180" y2="626" stroke="#059669" stroke-width="1.6"/>
+  <line x1="1064" y1="340" x2="1175" y2="626" stroke="#059669" stroke-width="1.6"/>
+  <line x1="1067" y1="492" x2="1162" y2="642" stroke="#059669" stroke-width="1.6"/>
+  <line x1="1067" y1="635" x2="1162" y2="655" stroke="#059669" stroke-width="1.6"/>
+  <line x1="1067" y1="762" x2="1168" y2="692" stroke="#059669" stroke-width="1.6"/>
+
+  <!-- INCLUDE RELATIONSHIPS (dashed + label) -->
+  <!-- UC-01 ..> UC-02 <<include>> -->
+  <path d="M 455 308 L 538 395" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-dashed)"/>
+  <text x="486" y="380" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4f46e5">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- UC-06 ..> UC-01 <<include>> -->
+  <path d="M 365 455 L 365 322" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-dashed)"/>
+  <text x="322" y="392" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4f46e5">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- UC-06 ..> UC-08 <<include>> -->
+  <path d="M 365 515 L 365 643" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-dashed)"/>
+  <text x="322" y="585" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4f46e5">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- UC-06 ..> UC-09 <<include>> -->
+  <path d="M 477 479 L 802 484" fill="none" stroke="#6366f1" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-dashed)"/>
+  <text x="640" y="472" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4f46e5">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- UC-09 ..> UC-13 <<include>> -->
+  <path d="M 935 517 L 935 603" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-dashed)"/>
+  <text x="982" y="564" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4f46e5">&lt;&lt;include&gt;&gt;</text>
+
+  <!-- EXTEND RELATIONSHIPS (dashed from extension -> base) -->
+  <!-- UC-03 ..> UC-01 <<extend>> -->
+  <path d="M 526 214 L 444 265" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="466" y="232" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">&lt;&lt;extend&gt;&gt;</text>
+
+  <!-- UC-04 ..> UC-01 <<extend>> -->
+  <path d="M 513 278 L 478 282" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="496" y="269" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">&lt;&lt;extend&gt;&gt;</text>
+
+  <!-- UC-05 ..> UC-01 <<extend>> -->
+  <path d="M 524 334 L 464 307" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="515" y="316" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">&lt;&lt;extend&gt;&gt;</text>
+
+  <!-- UC-07 ..> UC-06 <<extend>> -->
+  <path d="M 514 510 L 474 500" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="498" y="523" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">&lt;&lt;extend&gt;&gt;</text>
+
+  <!-- UC-10 ..> UC-08 <<extend>> -->
+  <path d="M 515 650 L 474 662" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="495" y="644" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">&lt;&lt;extend&gt;&gt;</text>
+
+  <!-- UC-11 ..> UC-08 <<extend>> -->
+  <path d="M 516 717 L 468 693" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="495" y="722" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">&lt;&lt;extend&gt;&gt;</text>
+
+  <!-- Legend -->
+  <g transform="translate(235, 898)">
+    <text x="0" y="0" font-size="11.5" font-weight="700" fill="#334155">Gösterim:</text>
+    <line x1="72" y1="-4" x2="108" y2="-4" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="115" y="0" font-size="11" fill="#475569">Aktör İlişkisi</text>
+    <line x1="205" y1="-4" x2="245" y2="-4" stroke="#6366f1" stroke-width="1.6" stroke-dasharray="5,4"/>
+    <text x="252" y="0" font-size="11" fill="#4f46e5">&lt;&lt;include&gt;&gt; (Zorunlu alt akış)</text>
+    <line x1="435" y1="-4" x2="475" y2="-4" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="5,4"/>
+    <text x="482" y="0" font-size="11" fill="#0f766e">&lt;&lt;extend&gt;&gt; (Koşullu / isteğe bağlı akış)</text>
+  </g>
+</svg>
