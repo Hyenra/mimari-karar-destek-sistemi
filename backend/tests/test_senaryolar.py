@@ -25,6 +25,6 @@ def test_celiski_yoksa_varsayilan_odunlesim_doner(analiz):
 
 def test_oncelik_profili_sonucu_degistirir(analiz):
     """Strategy deseni: aynı girdi, farklı ağırlık profili, farklı öneri."""
-    girdi = dict(budget="low", team_size="small", traffic="low", scalability="medium", realtime=True)
+    girdi = dict(budget="low", team_size="medium", traffic="low", scalability="high", realtime=True)
     assert analiz(**girdi, priority="cost").candidates[0].id == "modular_monolith"
     assert analiz(**girdi, priority="speed").candidates[0].id == "event_driven"

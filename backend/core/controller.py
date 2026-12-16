@@ -189,7 +189,7 @@ class BlackboardController:
         sec_scores = blackboard.expert_scores["security"]
         scale_scores = blackboard.expert_scores["scalability"]
 
-        results: list[CandidateResult] = []
+        scored_results: list[tuple[float, CandidateResult]] = []
         for arch_id, arch in blackboard.architectures.items():
             c_val = cost_scores[arch_id]
             p_val = perf_scores[arch_id]
@@ -203,23 +203,26 @@ class BlackboardController:
                 + sc_val * weights["scalability"]
             )
 
-            results.append(
-                CandidateResult(
-                    id=arch.id,
-                    name=arch.name,
-                    summary=arch.summary,
-                    score=int(round(weighted_score)),
-                    breakdown=CandidateBreakdown(
-                        cost_team=c_val,
-                        performance=p_val,
-                        security=s_val,
-                        scalability=sc_val,
+            scored_results.append(
+                (
+                    weighted_score,
+                    CandidateResult(
+                        id=arch.id,
+                        name=arch.name,
+                        summary=arch.summary,
+                        score=int(round(weighted_score)),
+                        breakdown=CandidateBreakdown(
+                            cost_team=c_val,
+                            performance=p_val,
+                            security=s_val,
+                            scalability=sc_val,
+                        ),
                     ),
                 )
             )
 
-        results.sort(key=lambda item: item.score, reverse=True)
-        return results
+        scored_results.sort(key=lambda pair: pair[0], reverse=True)
+        return [candidate for _, candidate in scored_results]
 
     @staticmethod
     def _detect_tradeoffs(blackboard: Blackboard, winner_id: str) -> list[TradeoffItem]:

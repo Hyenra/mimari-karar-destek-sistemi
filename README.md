@@ -16,15 +16,22 @@ Sistem herhangi bir LLM/yapay zekâ API'si kullanmadan, tamamen deterministik ku
 ```text
 mimari-karar-destek-sistemi/
 ├── backend/
-│   ├── core/          # Blackboard, Controller, Strategy, Visitor, Builder
-│   ├── experts/       # 4 bağımsız uzman sınıfı (Knowledge Sources)
-│   ├── models/        # SQLAlchemy veritabanı modelleri ve Pydantic şemaları
-│   ├── rules/         # rules.json kural tabanı ve PostgreSQL seed otomasyonu
-│   ├── database.py    # SQLAlchemy engine ve oturum yönetimi
-│   ├── main.py        # FastAPI uygulaması ve REST endpoint'leri
-│   ├── .env.example   # Örnek ortam değişkeni şablonu
-│   └── requirements.txt
-└── frontend/          # HTML, CSS, Vanilla JS kullanıcı arayüzü
+│   ├── core/                # Blackboard, Controller, Strategy, Visitor, Builder
+│   ├── experts/             # 4 bağımsız uzman sınıfı (Knowledge Sources)
+│   ├── models/              # SQLAlchemy veritabanı modelleri ve Pydantic şemaları
+│   ├── rules/               # rules.json kural tabanı ve PostgreSQL seed otomasyonu
+│   ├── tests/               # Senaryo, tutarlılık (1458 kombinasyon) ve REST API testleri
+│   ├── database.py          # SQLAlchemy engine ve oturum yönetimi
+│   ├── main.py              # FastAPI uygulaması ve REST endpoint'leri
+│   ├── .env.example         # Örnek ortam değişkeni şablonu
+│   ├── requirements.txt     # Çalışma zamanı bağımlılıkları
+│   └── requirements-dev.txt # Test ve geliştirme bağımlılıkları (pytest, httpx)
+├── docs/
+│   ├── uml/                 # UML Sınıf Diyagramları (Karar Motoru & Veri Modelleri)
+│   ├── use_case_diagram.md  # UML Use Case Diyagramı ve kullanım senaryoları
+│   ├── use_case_diagram.puml
+│   └── use_case_diagram.svg
+└── frontend/                # HTML, CSS, Vanilla JS kullanıcı arayüzü
 ```
 
 ## Kurulum ve Çalıştırma (İlk Kurulum)
@@ -66,6 +73,22 @@ VS Code üzerinden `frontend/index.html` dosyasına sağ tıklayıp **Open with 
 * `GET /api/history` — Kaydedilmiş geçmiş analizleri listeler.
 * `GET /api/architectures` — Kural tabanındaki 6 aday mimariyi döner.
 * `GET /api/health` — Servis durumunu kontrol eder.
+
+## Testler
+
+Test paketi Docker/PostgreSQL gerektirmeden geçici bir SQLite veritabanı üzerinde çalışır ve toplam **32 test** içerir (10 gerçekçi proje senaryosu, olası **1458 gereksinim kombinasyonunun** tamamında tutarlılık kontrolleri ve REST API doğrulama/geçmiş kaydı testleri):
+
+```powershell
+cd backend
+.\.venv\Scripts\pip install -r requirements-dev.txt
+.\.venv\Scripts\pytest tests -v
+```
+
+## UML Diyagramları
+
+* **Use Case Diyagramı ve Senaryoları:** [`docs/use_case_diagram.md`](docs/use_case_diagram.md) (`docs/use_case_diagram.svg`, `docs/use_case_diagram.puml`)
+* **Sınıf Diyagramı 1 — Karar Motoru:** [`docs/uml/class_diagram_1_karar_motoru.svg`](docs/uml/class_diagram_1_karar_motoru.svg) (`.png`)
+* **Sınıf Diyagramı 2 — Veri Modelleri:** [`docs/uml/class_diagram_2_veri_modelleri.svg`](docs/uml/class_diagram_2_veri_modelleri.svg) (`.png`)
 
 ## Ekip ve Sorumluluklar
 
