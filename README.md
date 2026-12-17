@@ -28,6 +28,7 @@ mimari-karar-destek-sistemi/
 │   └── requirements-dev.txt # Test ve geliştirme bağımlılıkları (pytest, httpx)
 ├── docs/
 │   ├── uml/                 # UML Sınıf Diyagramları (Karar Motoru & Veri Modelleri)
+│   ├── MKDS_Sunum.pdf       # Proje sunum dosyası
 │   ├── use_case_diagram.md  # UML Use Case Diyagramı ve kullanım senaryoları
 │   ├── use_case_diagram.puml
 │   └── use_case_diagram.svg
@@ -84,14 +85,16 @@ cd backend
 .\.venv\Scripts\pytest tests -v
 ```
 
-## UML Diyagramları
+## UML Diyagramları ve Sunum
 
+* **Proje Sunumu (PDF):** [`docs/MKDS_Sunum.pdf`](docs/MKDS_Sunum.pdf)
 * **Use Case Diyagramı ve Senaryoları:** [`docs/use_case_diagram.md`](docs/use_case_diagram.md) (`docs/use_case_diagram.svg`, `docs/use_case_diagram.puml`)
 * **Sınıf Diyagramı 1 — Karar Motoru:** [`docs/uml/class_diagram_1_karar_motoru.svg`](docs/uml/class_diagram_1_karar_motoru.svg) (`.png`)
 * **Sınıf Diyagramı 2 — Veri Modelleri:** [`docs/uml/class_diagram_2_veri_modelleri.svg`](docs/uml/class_diagram_2_veri_modelleri.svg) (`.png`)
 
 ## Ekip ve Sorumluluklar
 
-* **Ahmet Ali:** Backend Geliştirme (Mimari, Tasarım Desenleri, Tasarım İlkeleri, API/DB) & Proje Raporu
-* **Alperen:** Frontend Geliştirme & API Entegrasyonu
-* **Ali Emir & Sena:** UML Diyagramları (Class & Use Case), Kural Seti (`rules.json`) Zenginleştirme & Senaryo Testleri
+* **Ahmet Ali Yılmaz:** Backend Geliştirme (Mimari, Tasarım Desenleri, Tasarım İlkeleri, API/DB) & Dokümantasyon / Sunum
+* **Alperen Göral:** Frontend Geliştirme & API Entegrasyonu
+* **Ali Emir Kürklü:** UML Use Case Diyagramı, Kural Tabanı (`rules.json`) Dengeleme & Uzman Açıklamaları
+* **Sena Ay:** UML Sınıf Diyagramları (Karar Motoru & Veri Modelleri) & Senaryo / Tutarlılık / API Testleri
